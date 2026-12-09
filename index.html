@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Chương 3 & 4 — Các nguyên lý Ecgônômi trong thiết kế hệ thống làm việc / Vận dụng Ecgônômi trong thiết kế hệ thống làm việc — Ecgônômi</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5fa; color: #1c2733; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 22px 10px 8px; }
+  header h1 { font-size: 22px; color: #1f3b63; }
+  header p { color: #5a6b80; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(31,59,99,.08); padding: 20px; margin-top: 14px; }
+  .btn { display: inline-block; border: none; cursor: pointer; background: #1f6fd6; color: #fff; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; }
+  .btn:hover { background: #185cb4; }
+  .btn.ghost { background: #e8eef7; color: #1f3b63; }
+  .btn.ghost:hover { background: #d7e2f2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  label.opt-mode { display: flex; gap: 8px; align-items: center; background: #f2f5fa; border: 2px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; cursor: pointer; flex: 1; min-width: 200px; }
+  label.opt-mode input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .chk input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .progress { height: 10px; background: #e3eaf4; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+  .progress > div { height: 100%; background: #1f6fd6; width: 0%; transition: width .25s; }
+  .meta { font-size: 14px; color: #5a6b80; display: flex; justify-content: space-between; }
+  .qtext { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 12px 0 16px; }
+  .answers { display: grid; gap: 10px; }
+  .ans { text-align: left; width: 100%; background: #f7f9fc; border: 2px solid #dbe4f0; border-radius: 10px; padding: 13px 15px; font-size: 16px; cursor: pointer; line-height: 1.4; color: #1c2733; -webkit-text-fill-color: #1c2733; opacity: 1; }
+  .ans:disabled { opacity: 1; color: #1c2733; -webkit-text-fill-color: #1c2733; }
+  .ans:hover { border-color: #1f6fd6; }
+  .ans.sel { border-color: #1f6fd6; background: #e8f1fd; }
+  .ans.right { border-color: #1d9d55; background: #e5f7ec; }
+  .ans.wrong { border-color: #d63b3b; background: #fdecec; }
+  .ans .tag { font-weight: 700; margin-right: 8px; color: #1f3b63; }
+  .feedback { margin-top: 14px; font-size: 15px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .feedback.ok { display: block; background: #e5f7ec; color: #146c3c; }
+  .feedback.bad { display: block; background: #fdecec; color: #9c2222; }
+  .note { margin-top: 10px; font-size: 13.5px; color: #8a6d1a; background: #fff7dd; border-radius: 8px; padding: 10px 12px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 12px; }
+  .grid button { border: 1.5px solid #c9d6e8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .grid button.done { background: #1f6fd6; color: #fff; border-color: #1f6fd6; }
+  .grid button.cur { outline: 3px solid #f2b01e; }
+  .grid button.bad { background: #d63b3b; border-color: #d63b3b; color: #fff; }
+  .score { text-align: center; }
+  .score .big { font-size: 44px; font-weight: 800; color: #1f3b63; }
+  .review { margin-top: 14px; }
+  .review .item { border-top: 1px solid #e3eaf4; padding: 12px 0; }
+  .review .item b { color: #1f3b63; }
+  .yours { color: #d63b3b; } .correct { color: #1d9d55; font-weight: 600; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mt { margin-top: 16px; }
+  .homebtn { position: fixed; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #1f6fd6; color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(31,59,99,.25); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .homebtn:hover { background: #185cb4; }
+  .homebtn svg { width: 24px; height: 24px; fill: #fff; }
+  .hist { margin-top: 16px; border-top: 1px solid #e3eaf4; padding-top: 12px; }
+  .hist h3 { font-size: 15px; color: #1f3b63; margin-bottom: 8px; }
+  .hist .hrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #e3eaf4; }
+  .hist .hrow:last-child { border-bottom: none; }
+  .breakdown { font-size: 17px; font-weight: 700; margin-top: 8px; }
+  .breakdown .ok { color: #1d9d55; } .breakdown .bad { color: #d63b3b; } .breakdown .skip { color: #5a6b80; }
+</style>
+</head>
+<body>
+<button class="homebtn" id="btnHome" onclick="goHome()" title="Về trang đầu" aria-label="Về trang đầu"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3z"/></svg></button>
+<div class="wrap">
+  <header>
+    <h1>Quiz Chương 3 & 4 — Các nguyên lý Ecgônômi trong thiết kế hệ thống làm việc / Vận dụng Ecgônômi trong thiết kế hệ thống làm việc</h1>
+    <p>54 câu trắc nghiệm — làm trực tiếp trên trang này, chấm điểm ngay</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="screen-start">
+    <h2 style="font-size:18px;margin-bottom:12px;">Chọn chế độ làm bài</h2>
+    <div class="row">
+      <label class="opt-mode"><input type="radio" name="mode" value="practice" checked>
+        <span><b>Luyện tập</b><br><small>Biết đúng/sai ngay sau mỗi câu</small></span></label>
+      <label class="opt-mode"><input type="radio" name="mode" value="exam">
+        <span><b>Thi thử</b><br><small>Làm hết 54 câu, nộp bài mới chấm (tối đa 54 phút)</small></span></label>
+    </div>
+    <div class="row mt">
+      <label class="chk"><input type="checkbox" id="shuffleQ"> Trộn thứ tự câu hỏi</label>
+      <label class="chk"><input type="checkbox" id="shuffleA"> Trộn thứ tự đáp án</label>
+    </div>
+    <div class="center mt">
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+    <div class="hist hidden" id="histStart"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="meta"><span id="counter">Câu 1/54</span><span id="timer"></span><span id="scoreLive"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="note" id="qnote"></div>
+    <div class="row spread mt">
+      <button class="btn ghost" id="btnPrev" onclick="go(-1)">← Câu trước</button>
+      <button class="btn ghost" id="btnGrid" onclick="toggleGrid()">Danh sách câu</button>
+      <button class="btn" id="btnNext" onclick="go(1)">Câu tiếp →</button>
+    </div>
+    <div class="grid hidden" id="grid"></div>
+    <div class="center mt">
+      <button class="btn hidden" id="btnSubmit" onclick="submitQuiz()">Nộp bài &amp; xem kết quả</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="score">
+      <div class="big" id="finalScore">0/54</div>
+      <p class="breakdown" id="finalBreakdown"></p>
+      <p id="finalMsg" style="margin-top:6px;color:#5a6b80;"></p>
+    </div>
+    <div class="row center mt" style="justify-content:center;">
+      <button class="btn" onclick="location.reload()">Làm lại từ đầu</button>
+      <button class="btn ghost hidden" id="btnRetryWrong" onclick="retryWrong()">Làm lại các câu sai</button>
+    </div>
+    <div class="hist hidden" id="histResult"></div>
+    <div class="review" id="review"></div>
+    <p class="breakdown center" id="finalBreakdown2"></p>
+  </div>
+</div>
+
+<script>
+const DATA = [{"n": 1, "q": "Công việc đóng gói nhỏ hoặc xếp nhiều gói nhỏ vào trong hộp lớn hơn thì tất cả các hộp này phải được xếp trong vùng nào theo mặt phẳng ngang ?", "options": {"A": "Vùng với tới của tay (Vùng 3)", "B": "Vùng làm việc chính (Vùng 2)", "C": "Vùng trung tâm", "D": "Vùng làm việc thường xuyên (Vùng 1)"}, "answer": "A"}, {"n": 2, "q": "Theo TCVN 7437:2018 “môi trường làm việc là quanh một người lao động” .", "options": {"A": "các yếu tố vật lý, hoá học,", "B": "các yếu tố sinh học, tổ chức", "C": "các yếu tố vật lý, hoá học, sinh học, tổ chức, xã hội", "D": "các yếu tố xã hội và văn hoá xung"}, "answer": "C"}, {"n": 3, "q": "Khi thiết kế vị trí lao động ngồi theo nguyên tắc Chiều cao của mặt bàn làm việc. Nếu công việc đòi hỏi phải nhìn vào các vật nhỏ, lúc đó :", "options": {"A": "chiều cao mặt bàn cần được nâng lên gần mắt hơn.", "B": "chiều cao mặt bàn cần được nâng lên trên tầm khuỷu tay", "C": "chiều cao mặt bàn cần được để dưới tầm khuỷu tay", "D": "Tất cả đáp án trên đều đúng"}, "answer": "A"}, {"n": 4, "q": "Điều kiện để duy trì tư thế đứng làm việc tối ưu là :", "options": {"A": "Có khả năng thay đổi được tư thế;", "B": "Có khả năng nghỉ ngắn ở tư thế ngồi;", "C": "Có giá kê chân; không sử dụng pêđan;", "D": "Tất cả các đáp án trên"}, "answer": "D"}, {"n": 5, "q": "Nguyên tắc Ecgonomi trong thiết kế công việc KHÔNG đề cập tới :", "options": {"A": "Cải thiện nơi làm việc", "B": "Thao tác lặp lại", "C": "Kỷ nguyên của máy tính, tin học", "D": "Vị trí làm việc"}, "answer": "C"}, {"n": 6, "q": "Tư thế lao động ngồi tối ưu là tư thế có các điều kiện :", "options": {"A": "Giữ thân mình thẳng", "B": "Củi thân mình quá 150 về phía trước.", "C": "Giữ được độ cong tự nhiên của cột sống.", "D": "Chân để phân bố đều lên cả hai chân"}, "answer": "C"}, {"n": 7, "q": "Ưu điểm của tư thế lao động đứng KHÔNG bao gồm :", "options": {"A": "Phù hợp với thao tác cần tính chính xác", "B": "Di chuyển và phối hợp vận động dễ dàng", "C": "Thuận lợi cho trường thị giác, khả năng phát huy lực tốt", "D": "Tư thế tự nhiên hơn cho cột sống thắt lưng, lồng ngực và xương chậu"}, "answer": "A"}, {"n": 8, "q": "Theo TCVN 7437:2018, “Môi trường làm việc là ..... và văn hoá xung quanh một người lao động\".", "options": {"A": "Các yếu tố sinh học, tổ chức", "B": "Các yếu tố xã hội", "C": "Các yếu tố vật lý, hoá học", "D": "Các yếu tố vật lý, hoá học, sinh học, tổ chức, xã hội"}, "answer": "D"}, {"n": 9, "q": "Vùng tiếp cận của trường vận động còn được gọi là :", "options": {"A": "Vùng 2", "B": "Vùng 3", "C": "Vùng 4", "D": "Vùng 1"}, "answer": "B"}, {"n": 10, "q": "Một phần không gian của vị trí lao động, được giới hạn bằng những cung vẽ lên do cẳng tay chuyển động bằng khớp khuỷu được gọi là :", "options": {"A": "Vùng dễ tiếp cận của trường vận động", "B": "Vùng tiếp cận tối ưu của trường vận động", "C": "Vùng tiếp cận của trường vận động", "D": "Vùng vận động"}, "answer": "B"}, {"n": 11, "q": "Một phần không gian của vị trí lao động, được giới hạn bằng những cung vẽ lên do cánh tay duỗi tối đa chuyển động bằng khớp vai còn được gọi là:", "options": {"A": "Vùng 4", "B": "Vùng 3", "C": "Vùng 1", "D": "Vùng 2"}, "answer": "B"}, {"n": 12, "q": "Khi thiết kế vị trí lao động đứng cần phải đảm bảo nguyên tắc :", "options": {"A": "Nguyên tắc chiều cao mặt bàn", "B": "Nguyên tắc vùng để chân", "C": "Nguyên tắc vùng với tới", "D": "Vùng làm việc theo phương ngang"}, "answer": "A"}, {"n": 13, "q": "Tư thế đứng áp dụng trong trường hợp :", "options": {"A": "Cần bê vật nặng trên 3,5 kg", "B": "Cần bê vật nặng trên 2,5 kg", "C": "Cần thường xuyên phải với sâu, với cao, với xa", "D": "Không đòi hỏi phải dùng lực ấn"}, "answer": "C"}, {"n": 14, "q": "Cơ sở thiết kế của Ecgonomi trong thiết kế công việc gồm :", "options": {"A": "Sự phát triển của khoa học công nghệ", "B": "Sự thay đổi từng ngày của thế giới", "C": "Tất cả các đáp án đều đúng", "D": "Đặc điểm riêng biệt của con người ở mỗi quốc gia và khu vực"}, "answer": "C"}, {"n": 15, "q": "Bố trí bàn di chuột cho công việc có tính chất phải làm việc với máy vi tính của nhân viên văn phòng cần đảm bảo :", "options": {"A": "Ống cổ tay tạo góc tù với cẳng tay", "B": "Các đáp án còn lại đều sai", "C": "Ống cổ tay tạo thẳng góc với cẳng tay", "D": "Ống cổ tay vuông góc với cẳng tay"}, "answer": "C"}, {"n": 16, "q": "Đối với lao động tư thế ngồi, công việc đòi hỏi độ chính xác cao, cần bố trí chiều cao mặt bàn :", "options": {"A": "Dưới tầm khủyu tay", "B": "Trên tầm khủyu tay gần mắt nhất có thể", "C": "Ngang tầm khủyu tay", "D": "Trên tầm khủyu tay"}, "answer": "B"}, {"n": 17, "q": "Nguyên tắc thiết kế công việc ít nặng nhọc vất vả nhất KHÔNG bao gồm:", "options": {"A": "Bố trí chế độ lao động và nghỉ ngơi hợp lý", "B": "Xác định cho đa số người được chỉ định sử dụng", "C": "Tạo bầu không khí lao động thuận lợi", "D": "Thay thế gánh nặng do mang vác bằng xe đẩy"}, "answer": "D"}, {"n": 18, "q": "Vùng tiếp cận tối ưu của trường vận động là :", "options": {"A": "Là một phần không gian của vị trí lao động, được giới hạn bằng những cung vẽ lên do cánh tay duỗi chuyển động bằng khớp vai", "B": "Một phần không gian của vị trí lao động, được giới hạn bằng những cung vẽ lên do cẳng tay chuyển động bằng khớp khuỷu", "C": "Là một phần không gian của vị trí lao động, được giới hạn bằng những cung vẽ lên do bàn tay duỗi chuyển động bằng khớp vai", "D": "Một phần không gian của vị trí lao động, được giới hạn bằng những cung vẽ lên do cánh tay duỗi tối đa chuyển động bằng khớp vai"}, "answer": "B"}, {"n": 19, "q": "Nguyên lý cơ bản của Ecgonomi trong thiết kế công việc :", "options": {"A": "Sử dụng máy, thiết bị thay thế lao động của con người", "B": "Loại bỏ và giảm thiểu các nguy cơ gây căng thẳng thẳng và mất an toàn", "C": "Kết hợp đào tạo và truyền thông về ứng dụng Ecgônômi", "D": "Tất cả các đáp án đều đúng"}, "answer": "D"}, {"n": 20, "q": "Ghế và tựa lưng cần đảm bảo :", "options": {"A": "Lòng ghế sâu 38– 43 cm, rộng tối thiểu 45 cm", "B": "Lòng ghế sâu 42- 45 cm, rộng tối thiểu 50 cm", "C": "Lòng ghế sâu 45– 50 cm, rộng tối thiểu 55 cm", "D": "Lòng ghế sâu 40- 45 cm, rộng tối thiểu 47 cm"}, "answer": "A"}, {"n": 21, "q": "Nên ưu tiên lựa chọn tư thế ngồi trong thiết kế nơi làm việc khi :", "options": {"A": "Cần bê vật nặng trên 4,5kg", "B": "Đòi hỏi phải dùng lực ấn, thao tác thuộc loại thể lực", "C": "Các thao tác cần thường xuyên với sâu, với cao, với xa", "D": "Các vật dụng dùng trong công việc có chu kỳ thao tác ngắn cần dễ lấy và được bố trí trong vùng với tới"}, "answer": "D"}, {"n": 22, "q": "Thiết kế vị trí lao động với máy tính cần đảm bảo chiều cao mặt bàn làm việc nên ở trong khoảng :", "options": {"A": "70 - 85 cm", "B": "70 - 75 cm", "C": "65 - 75 cm", "D": "75 - 85 cm"}, "answer": "C"}, {"n": 23, "q": "Đối với công việc có nhiều dụng cụ, vùng bố trí các bộ phận thường xuyên được lấy đến là :", "options": {"A": "Vùng tiếp cận", "B": "Vùng tiếp cận tối ưu", "C": "Vùng dễ tiếp cận", "D": "Ngoài vùng tiếp cận"}, "answer": "C"}, {"n": 24, "q": "Thiết kế mặt bàn cho vị trí lao động ngồi, kích thước tối đa theo phương ngang được lấy theo chiều dài cánh tay của phụ nữ là bao nhiêu?", "options": {"A": "5% phụ nữ có tay ngắn", "B": "5% phụ nữ có tay dài", "C": "95% phụ nữ có tay dài", "D": "95% phụ nữ có tay ngắn"}, "answer": "A"}, {"n": 25, "q": "Phát biểu nào SAI khi nói về ưu thế của tư thế đứng ?", "options": {"A": "Thuận lợi cho trường thị giác", "B": "Tăng khả năng di chuyển và phối hợp vận động", "C": "Tăng khả năng phát huy lực lớn", "D": "Tăng áp lực cho các cơ quan chi dưới"}, "answer": "D"}, {"n": 26, "q": "Tư thế ngồi có cân bằng KHÔNG bền vững bằng tư thế nào sau đây?", "options": {"A": "Tư thế đứng", "B": "Tư thế nằm", "C": "Tư thế lom khom", "D": "Tư thế dướn, với"}, "answer": "B"}, {"n": 27, "q": "Nguyên tắc Ecgonomi trong thiết kế công việc là gì ?", "options": {"A": "Thiết kế công việc theo xu thế quốc tế hóa", "B": "Thiết kế công việc ít nặng nhọc, vất vả", "C": "Tăng cường thời gian nghỉ ngơi", "D": "Tăng cường chăm sóc sức khỏe"}, "answer": "B"}, {"n": 28, "q": "Nguyên tắc Ecgonomi trong thiết kế công việc KHÔNG bao gồm yếu tố nào sau đây ?", "options": {"A": "Quan tâm tới vị trí làm việc", "B": "Cải thiện nơi làm việc", "C": "Tránh đơn điệu, thao tác lặp lại", "D": "Kỷ nguyên của tin học"}, "answer": "D"}, {"n": 29, "q": "Tư thế lao động đứng bình thường là tư thể KHÔNG đòi hỏi phải cúi thân mình quá một góc bao nhiêu độ về phía trước?", "options": {"A": "15 độ", "B": "30 độ", "C": "45 độ", "D": "60 độ"}, "answer": "A"}, {"n": 30, "q": "Điều kiện để duy trì tư thế lao động đứng tối ưu KHÔNG bao gồm điều kiện nào sau đây?", "options": {"A": "Có khả năng thay đổi tư thế", "B": "Có giá kê chân", "C": "Có kích thước vùng vận động không gian thích hợp", "D": "Có tỷ lệ chiều cao mặt bàn làm việc thích hợp"}, "answer": "D"}, {"n": 31, "q": "Một trong các cơ sở để thiết kế công việc cho người lao động là cơ sở nào sau đây ?", "options": {"A": "Dễ dàng thao tác", "B": "Ít nặng nhọc và độc hại", "C": "Sức khỏe là vốn quý", "D": "Tránh đơn điệu và thao tác nhiều"}, "answer": "C"}, {"n": 32, "q": "Thiết kế vị trí lao động ở tư thế ngồi vì lý do nào sau đây ?", "options": {"A": "Đòi hỏi phải dùng lực ấn, thao tác thuộc loại thể lực", "B": "Cần bê vật nặng trên 4,5kg", "C": "Các thao tác cần thường xuyên với sâu, với cao, với xã", "D": "Các vật dụng dùng trong công việc có chu kỳ thao tác ngắn cần dễ lấy và được bố trí trong vùng với tới"}, "answer": "D"}, {"n": 33, "q": "Nguyên tắc thiết kế chiều cao mặt bàn cho lao động đứng theo mức khủyu tay đối với công việc đòi hỏi phát huy lực là bao nhiêu ?", "options": {"A": "5 - 7 cm trên mức khủyu tay", "B": "10 - 30 cm dưới mức khủyu tay", "C": "10 - 20 cm trên mức khủyu tay", "D": "Ngang bằng với mức khủyu tay"}, "answer": "B"}, {"n": 34, "q": "Điều kiện nào sau đây là điều kiện để duy trì tư thế ngồi tối ưu?", "options": {"A": "Đòi hỏi dùng nhiều lực", "B": "Có khả năng nghỉ ngắn ở tư thế ngồi", "C": "Có kích thước vùng vận động không gian thích hợp", "D": "Có khả năng ngả được tựa lưng"}, "answer": "D"}, {"n": 35, "q": "Phát biểu nào sau đây là SAI khi nói về thuận lợi của tư thế lao động đứng ?", "options": {"A": "Thuận lợi cho trường thị giác", "B": "Di chuyển và phối hợp vận động tốt", "C": "Tiêu hao năng lượng nhiều hơn", "D": "Phát huy lực tối đa"}, "answer": "C"}, {"n": 36, "q": "Đâu là tên gọi của vùng thao tác theo mặt phẳng ngang đối với lao động đứng khi bố trí các bộ phận điều khiển thường xuyên sử dụng và rất quan trọng?", "options": {"A": "Vùng vận động tối ưu", "B": "Vùng dễ với tới", "C": "Vùng choán chỗ", "D": "Vùng trung tâm"}, "answer": "A"}, {"n": 37, "q": "Công việc thủ công như lắp ráp nhẹ được làm việc trên mặt bàn có chiều cao như thế nào so với tầm khuỷu tay người ngồi ?", "options": {"A": "Trên khuỷu tay", "B": "Ngang khuỷu tay", "C": "Dưới khuỷu tay", "D": "Dưới khuỷu tay và thẳng ống cổ tay"}, "answer": "C"}, {"n": 38, "q": "Công việc cần nhiều dụng cụ hỗ trợ và thường xuyên được dùng đến, thì chúng phải được bố trí trong vùng nào theo mặt phẳng ngang ?", "options": {"A": "Vùng với tới của tay ( Vùng 3 )", "B": "Vùng làm việc chính ( Vùng 2 )", "C": "Vùng làm việc thường xuyên ( Vùng 1 )", "D": "Vùng trung tâm"}, "answer": "C"}, {"n": 39, "q": "Vùng được giới hạn bằng cung vẽ lên do cánh tay duỗi tối đa được gọi là vùng ?", "options": {"A": "Vùng với cánh tay", "B": "Vùng với khuỷu tay", "C": "Vung trung tâm", "D": "Vùng chính"}, "answer": "A"}, {"n": 40, "q": "Nguyên tắc phải đảm bảo khi thiết kế vị trí lao động đứng là gì ?", "options": {"A": "Nguyên tắc vùng với tới", "B": "Nguyên tắc chiều cao mặt bàn làm việc", "C": "Nguyên tắc vùng để chân", "D": "Vùng làm việc theo phương ngang"}, "answer": "B"}, {"n": 41, "q": "Nhược điểm của tư thế lao động đứng KHÔNG bao gồm :", "options": {"A": "Tiêu hao năng lượng lớn", "B": "Tăng áp lực thành mạch", "C": "Khả năng phát huy lực kém", "D": "Ứ trệ các chi dưới"}, "answer": "C"}, {"n": 42, "q": "Một phần không gian của vị trí lao động, được giới hạn bằng những cung vẽ lên do cánh tay duỗi chuyển động bằng khớp vai còn được gọi là:", "options": {"A": "Vùng 4", "B": "Vùng 3", "C": "Vùng 1", "D": "Vùng 2"}, "answer": "D"}, {"n": 43, "q": "Một phần không gian của vị trí lao động, được giới hạn bằng những cung vẽ lên do cẳng tay duỗi chuyển động bằng khớp khuỷu còn được gọi là:", "options": {"A": "Vùng 4", "B": "Vùng 3", "C": "Vùng 1", "D": "Vùng 2"}, "answer": "C"}, {"n": 44, "q": "Thiết kế vị trí lao động với máy tính phải đảm bảo khoảng cách tối thiểu giữa hai người làm việc là :", "options": {"A": "1 m", "B": "1,5 m", "C": "2 m", "D": "2,5 m"}, "answer": "A"}, {"n": 45, "q": "Vị trí làm việc phải được thiết kế để phù hợp với người lao động. Lý tưởng nhất là điều chỉnh được cho phù hợp với từng người. Trong trường hợp không điều chỉnh được thì thiết kế phải dựa vào kích thước nhân trắc của người ngưỡng :", "options": {"A": "5% và 90%", "B": "6% và 85%", "C": "5% và 95%", "D": "6% và 90%"}, "answer": "C"}, {"n": 46, "q": "Chiều cao mặt bàn làm việc, nếu điều chỉnh được, nên ở trong khoảng nào :", "options": {"A": "65 - 75cm", "B": "70 – 75cm", "C": "65 – 70cm", "D": "65 – 80cm"}, "answer": "A"}, {"n": 47, "q": "Ghế và tựa lưng cần đảm bảo :", "options": {"A": "Ghế phải điều chỉnh độ cao từ 30 – 35 cm, có thể xoay được", "B": "Ghế phải điều chỉnh độ cao từ 35 – 50 cm, có thể xoay được", "C": "Ghế phải điều chỉnh độ cao từ 35 – 45 cm, có thể xoay được", "D": "Ghế phải điều chỉnh độ cao từ 35 – 55 cm, có thể xoay được"}, "answer": "B"}, {"n": 48, "q": "Quy định về khoảng để chân bao gồm :", "options": {"A": "Có khoảng không cho chân để người vận hành không bị gò bó", "B": "Nếu ghế cao quá cần có kê chân", "C": "Kê chân cần có độ dốc khoảng 300, bề mặt không trượt", "D": "Tất cả các đáp án trên đều đúng"}, "answer": "D"}, {"n": 49, "q": "Quy định về khoảng để chân :", "options": {"A": "Kê chân cần có độ dốc khoảng 350, bề mặt không trượt", "B": "Kê chân cần có độ dốc khoảng 300, bề mặt không trượt", "C": "Kê chân cần có độ dốc khoảng 450, bề mặt không trượt", "D": "Kê chân cần có độ dốc khoảng 400, bề mặt không trượt"}, "answer": "B"}, {"n": 50, "q": "Tư thế đứng áp dụng trong trường hợp nào :", "options": {"A": "Cần bê vật nặng trên 3,5 kg", "B": "Cần bê vật nặng trên 2,5 kg", "C": "Cần bê vật nặng trên 4,5 kg", "D": "Không đòi hỏi phải dùng lực ấn"}, "answer": "C"}, {"n": 51, "q": "Công nhân ngồi lắp ráp chíp điện tử trong điện thoại di động đòi hỏi độ chính xác cao cần được bố trí chiều cao mặt bàn so với khuỷu tay người ngồi như thế nào ?", "options": {"A": "Phía trên", "B": "Ngang hàng", "C": "Trên tầm khuỷu tay và gần mắt", "D": "Dưới tầm khuỷu tay"}, "answer": "C"}, {"n": 52, "q": "Công việc nhào quật bột của thợ làm bánh mỳ chiều cao bàn nhào bánh so với mức khuỷu tay người đứng như thế nào ?", "options": {"A": "Phía trên", "B": "Ngang hàng", "C": "Trên tầm khuỷu tay và gần mắt", "D": "Dưới mức khuỷu khuỷu tay"}, "answer": "D"}, {"n": 53, "q": "Người lao động thấp bé vận hành máy, thiết bị có các nút điều khiển trên mức khủyu tay thì cần lựa chọn biện pháp cải thiện nào sau đây ?", "options": {"A": "Sử dụng dụng cụ hỗ trợ bấm nút", "B": "Gắng sức thực hiện công việc", "C": "Dùng bục kê để nút bấm ngang ngang mức khủy tay", "D": "Dùng bục kê để nút bấm dưới mức khủy tay"}, "answer": "C"}, {"n": 54, "q": "Danh mục các điểm kiểm tra vị trí lao động ngồi của công nhân may KHÔNG bao gồm các điểm nào sau đây ?", "options": {"A": "Ghế ngồi có phù hợp với bàn may", "B": "Vùng để chân có sâu và thoáng", "C": "Ghế ngồi có bánh xe di chuyển", "D": "Ghế ngồi có giá kê chân"}, "answer": "C"}];
+let mode = "practice", order = [], idx = 0, picked = {}, checkedPractice = {}, startAt = null, timerInt = null, finished = false;
+const EXAM_SECONDS = 54 * 60;
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+const HKEY = "quizHistory:" + location.pathname;
+function loadHist(){ try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e){ return []; } }
+function saveHist(e){ const h = loadHist(); h.push(e); try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch(err){} }
+function fmtTime(t){ const d = new Date(t); const p = n => String(n).padStart(2,'0'); return p(d.getHours()) + ":" + p(d.getMinutes()) + " " + p(d.getDate()) + "/" + p(d.getMonth()+1) + "/" + d.getFullYear(); }
+function renderHistory(){
+  const h = loadHist();
+  const html = h.length ? ("<h3>Lịch sử làm bài — bạn đã làm " + h.length + " lần</h3>" + h.slice().reverse().slice(0,10).map((e, ri) => {
+    const n = h.length - ri;
+    return "<div class='hrow'><span>Lần " + n + " · " + fmtTime(e.t) + " · " + (e.mode === 'exam' ? "Thi thử" : "Luyện tập") + "</span><span><span style='color:#1d9d55;font-weight:600;'>Đúng " + e.right + "</span> · <span style='color:#d63b3b;font-weight:600;'>Sai " + (e.wrong + (e.blank||0)) + "</span> / " + e.total + " câu</span></div>";
+  }).join("") + "<div class='center' style='margin-top:10px;'><button class='btn ghost' style='padding:8px 16px;font-size:14px;' onclick='clearHist()'>Xóa lịch sử</button></div>") : "<h3>Lịch sử làm bài</h3><p style='font-size:14px;color:#5a6b80;'>Bạn chưa làm lần nào. Làm xong một lượt rồi nộp bài, kết quả đúng/sai của từng lần sẽ hiện ở đây.</p>";
+  const hs = document.getElementById('histStart'); if(hs){ hs.innerHTML = html; hs.classList.remove('hidden'); }
+  const hr = document.getElementById('histResult'); if(hr){ hr.innerHTML = h.length ? html : ""; hr.classList.toggle('hidden', !h.length); }
+}
+function clearHist(){ if(confirm("Xóa toàn bộ lịch sử làm bài trên máy này?")){ localStorage.removeItem(HKEY); renderHistory(); } }
+function goHome(){
+  finished = true; clearInterval(timerInt);
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-start').classList.remove('hidden');
+  renderHistory();
+  window.scrollTo({top:0});
+}
+
+function startQuiz(subset){
+  mode = document.querySelector('input[name="mode"]:checked') ? document.querySelector('input[name="mode"]:checked').value : mode;
+  let qs = subset ? subset.slice() : DATA.slice();
+  if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
+  order = qs.map(q => {
+    let opts = LETTERS.map(L => ({letter: L, text: q.options[L]}));
+    if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
+    return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
+  });
+  idx = 0; picked = {}; checkedPractice = {}; finished = false;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  document.getElementById('btnSubmit').classList.remove('hidden');
+  startAt = Date.now();
+  clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
+  render();
+}
+function tick(){
+  if(finished) return;
+  const el = Math.floor((Date.now()-startAt)/1000);
+  const t = document.getElementById('timer');
+  if(mode === 'exam'){
+    const left = Math.max(0, EXAM_SECONDS - el);
+    t.textContent = "⏱ Còn " + String(Math.floor(left/60)).padStart(2,'0') + ":" + String(left%60).padStart(2,'0');
+    if(left <= 0) submitQuiz();
+  } else {
+    t.textContent = "⏱ " + String(Math.floor(el/60)).padStart(2,'0') + ":" + String(el%60).padStart(2,'0');
+  }
+}
+function render(){
+  const item = order[idx];
+  document.getElementById('counter').textContent = "Câu " + (idx+1) + "/" + order.length;
+  document.getElementById('bar').style.width = ((idx+1)/order.length*100) + "%";
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('answers'); box.innerHTML = "";
+  item.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = "ans";
+    b.innerHTML = '<span class="tag">' + LETTERS[i] + '.</span>' ;
+    b.appendChild(document.createTextNode(o.text));
+    if(picked[idx] === i) b.classList.add('sel');
+    if(mode === 'practice' && checkedPractice[idx]){
+      if(o.text === item.answerText) b.classList.add('right');
+      else if(picked[idx] === i) b.classList.add('wrong');
+    }
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback');
+  if(mode === 'practice' && checkedPractice[idx]){
+    const ok = picked[idx] !== undefined && item.options[picked[idx]].text === item.answerText;
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? "Đúng rồi!" : "Chưa đúng. Đáp án đúng: " + item.answerText;
+  } else { fb.className = "feedback"; fb.textContent = ""; }
+  const nt = document.getElementById('qnote');
+  if(item.note && (mode === 'exam' || checkedPractice[idx])) { nt.style.display = "block"; nt.textContent = item.note; }
+  else if(item.note && mode === 'practice' && checkedPractice[idx]) { nt.style.display = "block"; nt.textContent = item.note; }
+  else { nt.style.display = "none"; }
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === order.length - 1;
+  updateLive(); renderGrid();
+}
+function choose(i){
+  if(finished) return;
+  if(mode === 'practice' && checkedPractice[idx]) return;
+  picked[idx] = i;
+  if(mode === 'practice') checkedPractice[idx] = true;
+  render();
+}
+function updateLive(){
+  document.getElementById('scoreLive').textContent = "";
+}
+function go(d){ idx = Math.min(order.length-1, Math.max(0, idx + d)); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleGrid(){ document.getElementById('grid').classList.toggle('hidden'); }
+function renderGrid(){
+  const g = document.getElementById('grid'); g.innerHTML = "";
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if(picked[i] !== undefined) b.classList.add('done');
+    if(i === idx) b.classList.add('cur');
+    b.onclick = () => { idx = i; render(); };
+    g.appendChild(b);
+  });
+}
+function submitQuiz(){
+  if(finished) return;
+  if(mode === 'practice'){ finish(); return; }
+  const un = order.length - Object.keys(picked).length;
+  if(un > 0 && !confirm("Bạn còn " + un + " câu chưa chọn đáp án. Nộp bài luôn nhé?")) return;
+  finish();
+}
+function finish(){
+  finished = true; clearInterval(timerInt);
+  let right = 0; const wrongIdx = [];
+  order.forEach((it, i) => {
+    const ok = picked[i] !== undefined && it.options[picked[i]].text === it.answerText;
+    if(ok) right++; else wrongIdx.push(i);
+  });
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = right + "/" + order.length;
+  let answeredWrong = 0, blank = 0;
+  order.forEach((it, i) => { if(picked[i] === undefined) blank++; else if(it.options[picked[i]].text !== it.answerText) answeredWrong++; });
+  const bd = "<span class='ok'>Đúng: " + right + " câu</span> · <span class='bad'>Sai: " + answeredWrong + " câu</span>" + (blank ? " · <span class='skip'>Chưa làm: " + blank + " câu</span>" : "");
+  document.getElementById('finalBreakdown').innerHTML = bd;
+  document.getElementById('finalBreakdown2').innerHTML = bd;
+  if(order.length === DATA.length) saveHist({ t: Date.now(), mode: mode, total: order.length, right: right, wrong: answeredWrong, blank: blank });
+  renderHistory();
+  const pct = Math.round(right / order.length * 100);
+  document.getElementById('finalMsg').textContent = "Đúng " + pct + "%" + (wrongIdx.length ? " — xem lại " + wrongIdx.length + " câu sai ở dưới nhé." : " — xuất sắc, đúng hết!");
+  const btn = document.getElementById('btnRetryWrong');
+  btn.classList.toggle('hidden', wrongIdx.length === 0);
+  const rv = document.getElementById('review'); rv.innerHTML = wrongIdx.length ? "<h3 style='margin-bottom:6px;'>Các câu làm sai / chưa làm:</h3>" : "";
+  wrongIdx.forEach(i => {
+    const it = order[i];
+    const div = document.createElement('div'); div.className = "item";
+    const your = picked[i] === undefined ? "(chưa chọn)" : it.options[picked[i]].text;
+    div.innerHTML = "<b>Câu " + it.n + ":</b> " + it.q + "<br><span class='yours'>Bạn chọn: " + your + "</span><br><span class='correct'>Đáp án đúng: " + it.answerText + "</span>" + (it.note ? "<br><small style='color:#8a6d1a'>" + it.note + "</small>" : "");
+    rv.appendChild(div);
+  });
+  window.scrollTo({top:0});
+}
+function retryWrong(){
+  const wrongKeys = order.filter((it, i) => !(picked[i] !== undefined && it.options[picked[i]].text === it.answerText)).map(it => it.n + "|" + it.q);
+  const subset = DATA.filter(q => wrongKeys.includes(q.n + "|" + q.q));
+  mode = 'practice';
+  startQuiz(subset);
+}
+renderHistory();
+</script>
+</body>
+</html>
